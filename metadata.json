@@ -1,0 +1,6 @@
+{
+  "name": "WardGuard Clinical Handover",
+  "description": "Digital patient ownership, structured SBAR shift handover, critical-alert escalation, pending task carryover, and auditable incident reconstruction for hospital wards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

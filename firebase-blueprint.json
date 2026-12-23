@@ -1,0 +1,282 @@
+{
+  "entities": {
+    "ClinicianProfile": {
+      "title": "ClinicianProfile",
+      "description": "Public work identity of a signed-in clinician without personal contact PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["attending_doctor", "resident_doctor", "charge_nurse", "bedside_nurse", "safety_officer"] },
+        "credentials": { "type": "string", "maxLength": 40 },
+        "wardId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "activeShift": { "type": "string", "enum": ["day", "evening", "night"] },
+        "photoUrl": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "credentials", "wardId", "activeShift", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Owner-only isolated contact metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Ward": {
+      "title": "Ward",
+      "description": "Inpatient hospital ward configuration and active shift state.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 20 },
+        "specialty": { "type": "string", "maxLength": 80 },
+        "floor": { "type": "string", "maxLength": 30 },
+        "currentShift": { "type": "string", "enum": ["day", "evening", "night"] },
+        "shiftDate": { "type": "string", "maxLength": 20 },
+        "isActive": { "type": "boolean" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "specialty", "floor", "currentShift", "shiftDate", "isActive", "ownerId", "createdAt", "updatedAt"]
+    },
+    "WardMember": {
+      "title": "WardMember",
+      "description": "Verified clinician roster membership enabling access to ward subcollections.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "enum": ["attending_doctor", "resident_doctor", "charge_nurse", "bedside_nurse", "safety_officer"] },
+        "credentials": { "type": "string", "maxLength": 40 },
+        "shift": { "type": "string", "enum": ["day", "evening", "night"] },
+        "active": { "type": "boolean" },
+        "photoUrl": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "credentials", "shift", "active", "createdAt", "updatedAt"]
+    },
+    "Patient": {
+      "title": "Patient",
+      "description": "Inpatient record with live NEWS2 vitals, named doctor/nurse ownership, and handover state.",
+      "type": "object",
+      "properties": {
+        "mrn": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "roomBed": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "age": { "type": "number" },
+        "sex": { "type": "string", "enum": ["F", "M", "O"] },
+        "diagnosis": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "allergies": { "type": "string", "maxLength": 160 },
+        "codeStatus": { "type": "string", "enum": ["Full Code", "DNR", "DNR/DNI", "Comfort Care"] },
+        "admittedLabel": { "type": "string", "maxLength": 40 },
+        "acuityTier": { "type": "string", "enum": ["high", "medium", "low_medium", "low"] },
+        "news2Score": { "type": "number" },
+        "vitals": { "type": "object" },
+        "assignedDoctorId": { "type": "string", "maxLength": 128 },
+        "assignedDoctorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "assignedNurseId": { "type": "string", "maxLength": 128 },
+        "assignedNurseName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "ownershipVerified": { "type": "boolean" },
+        "ownershipVerifiedBy": { "type": "string", "maxLength": 100 },
+        "currentShift": { "type": "string", "enum": ["day", "evening", "night"] },
+        "handoverStatus": { "type": "string", "enum": ["verified", "pending_acceptance", "draft", "unassigned"] },
+        "shiftNotes": { "type": "string", "maxLength": 2000 },
+        "aiRiskSummary": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["admitted", "discharged"] },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "mrn", "fullName", "roomBed", "age", "sex", "diagnosis", "allergies", "codeStatus",
+        "admittedLabel", "acuityTier", "news2Score", "vitals", "assignedDoctorId", "assignedDoctorName",
+        "assignedNurseId", "assignedNurseName", "ownershipVerified", "currentShift", "handoverStatus",
+        "shiftNotes", "aiRiskSummary", "status", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "Handover": {
+      "title": "Handover",
+      "description": "Structured SBAR shift handover record with explicit incoming acceptance and terminal lock.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roomBed": { "type": "string", "maxLength": 32 },
+        "shiftFrom": { "type": "string", "enum": ["day", "evening", "night"] },
+        "shiftTo": { "type": "string", "enum": ["day", "evening", "night"] },
+        "outgoingUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "outgoingName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "outgoingRole": { "type": "string", "maxLength": 40 },
+        "incomingUid": { "type": "string", "maxLength": 128 },
+        "incomingName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "incomingRole": { "type": "string", "maxLength": 40 },
+        "situation": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "background": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "assessment": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "recommendation": { "type": "string", "minLength": 2, "maxLength": 1500 },
+        "keyRisks": { "type": "string", "maxLength": 1000 },
+        "carriedTaskCount": { "type": "number" },
+        "activeAlertCount": { "type": "number" },
+        "aiAssisted": { "type": "boolean" },
+        "readBackConfirmed": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "pending_acceptance", "accepted", "rejected"] },
+        "acceptanceNote": { "type": "string", "maxLength": 500 },
+        "acceptedByUid": { "type": "string", "maxLength": 128 },
+        "acceptedByName": { "type": "string", "maxLength": 100 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "patientId", "patientLabel", "roomBed", "shiftFrom", "shiftTo", "outgoingUid", "outgoingName",
+        "outgoingRole", "incomingUid", "incomingName", "incomingRole", "situation", "background",
+        "assessment", "recommendation", "keyRisks", "carriedTaskCount", "activeAlertCount",
+        "aiAssisted", "readBackConfirmed", "status", "acceptanceNote", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "ClinicalAlert": {
+      "title": "ClinicalAlert",
+      "description": "Routed critical lab, deterioration, urgent order, or overdue medication alert with SLA escalation.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roomBed": { "type": "string", "maxLength": 32 },
+        "severity": { "type": "string", "enum": ["critical", "urgent", "advisory"] },
+        "category": { "type": "string", "enum": ["critical_lab", "deterioration", "urgent_order", "overdue_medication", "diagnostic_pending"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "source": { "type": "string", "maxLength": 80 },
+        "targetDoctorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetNurseName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "status": { "type": "string", "enum": ["open", "acknowledged", "escalated", "closed"] },
+        "escalationLevel": { "type": "number" },
+        "escalatedTo": { "type": "string", "maxLength": 120 },
+        "ackDeadlineMs": { "type": "number" },
+        "acknowledgedByUid": { "type": "string", "maxLength": 128 },
+        "acknowledgedByName": { "type": "string", "maxLength": 100 },
+        "acknowledgedAtMs": { "type": "number" },
+        "actionTaken": { "type": "string", "maxLength": 1000 },
+        "closedByUid": { "type": "string", "maxLength": 128 },
+        "closedByName": { "type": "string", "maxLength": 100 },
+        "closedAtMs": { "type": "number" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "patientId", "patientLabel", "roomBed", "severity", "category", "title", "details", "source",
+        "targetDoctorName", "targetNurseName", "status", "escalationLevel", "escalatedTo",
+        "ackDeadlineMs", "actionTaken", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "ClinicalTask": {
+      "title": "ClinicalTask",
+      "description": "Outstanding patient task carried safely across shift handovers.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "roomBed": { "type": "string", "maxLength": 32 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "category": { "type": "string", "enum": ["lab", "medication", "imaging", "assessment", "consult", "order"] },
+        "priority": { "type": "string", "enum": ["stat", "urgent", "routine"] },
+        "ownerRole": { "type": "string", "enum": ["doctor", "nurse"] },
+        "assignedToName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "dueTimeLabel": { "type": "string", "maxLength": 40 },
+        "shiftCreated": { "type": "string", "enum": ["day", "evening", "night"] },
+        "shiftCurrent": { "type": "string", "enum": ["day", "evening", "night"] },
+        "carryoverCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "in_progress", "carried_forward", "completed"] },
+        "completionNote": { "type": "string", "maxLength": 500 },
+        "completedByUid": { "type": "string", "maxLength": 128 },
+        "completedByName": { "type": "string", "maxLength": 100 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "patientId", "patientLabel", "roomBed", "title", "category", "priority", "ownerRole",
+        "assignedToName", "dueTimeLabel", "shiftCreated", "shiftCurrent", "carryoverCount",
+        "status", "completionNote", "ownerId", "createdAt", "updatedAt"
+      ]
+    },
+    "AuditEvent": {
+      "title": "AuditEvent",
+      "description": "Immutable append-only safety timeline record.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "eventType": {
+          "type": "string",
+          "enum": [
+            "ownership_assigned", "ownership_verified", "handover_created", "handover_submitted",
+            "handover_accepted", "handover_rejected", "alert_raised", "alert_acknowledged",
+            "alert_escalated", "alert_closed", "task_created", "task_completed",
+            "task_carried_forward", "vitals_updated", "ai_sbar_generated", "ai_incident_reconstructed",
+            "shift_rotated"
+          ]
+        },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical"] },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 240 },
+        "details": { "type": "string", "maxLength": 1200 },
+        "shift": { "type": "string", "enum": ["day", "evening", "night"] },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "refId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "patientId", "patientLabel", "eventType", "severity", "summary", "details",
+        "shift", "actorUid", "actorName", "actorRole", "refId", "ownerId", "createdAt"
+      ]
+    },
+    "IncidentReview": {
+      "title": "IncidentReview",
+      "description": "Archived objective patient-safety incident reconstruction.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "eventCount": { "type": "number" },
+        "summary": { "type": "string", "minLength": 2, "maxLength": 2000 },
+        "timelineHighlights": { "type": "array" },
+        "ownershipGaps": { "type": "array" },
+        "escalationFindings": { "type": "array" },
+        "recommendations": { "type": "array" },
+        "createdByName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "patientId", "patientLabel", "title", "eventCount", "summary",
+        "timelineHighlights", "ownershipGaps", "escalationFindings", "recommendations",
+        "createdByName", "ownerId", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/clinicians/{uid}": { "schema": "ClinicianProfile", "description": "Non-PII clinician shift identity." },
+    "/usersPrivate/{uid}": { "schema": "UserPrivate", "description": "Owner-only private email record." },
+    "/wards/{wardId}": { "schema": "Ward", "description": "Hospital inpatient ward record." },
+    "/wards/{wardId}/members/{uid}": { "schema": "WardMember", "description": "Verified ward team membership gate." },
+    "/wards/{wardId}/patients/{patientId}": { "schema": "Patient", "description": "Inpatients under ward care." },
+    "/wards/{wardId}/handovers/{handoverId}": { "schema": "Handover", "description": "SBAR shift handovers." },
+    "/wards/{wardId}/alerts/{alertId}": { "schema": "ClinicalAlert", "description": "Critical alerts and SLA escalations." },
+    "/wards/{wardId}/tasks/{taskId}": { "schema": "ClinicalTask", "description": "Live clinical task list carried across shifts." },
+    "/wards/{wardId}/auditEvents/{eventId}": { "schema": "AuditEvent", "description": "Append-only safety timeline." },
+    "/wards/{wardId}/incidentReviews/{reviewId}": { "schema": "IncidentReview", "description": "Objective incident reconstructions." }
+  }
+}
